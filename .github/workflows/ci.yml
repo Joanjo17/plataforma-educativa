@@ -15,34 +15,44 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: ${{ secrets.POSTGRES_DB || 'plataforma_db' }}
-          POSTGRES_USER: ${{ secrets.POSTGRES_USER || 'plataforma_user_db' }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'plataforma_pwd_db' }}
+          # OJO: aquí NO se pueden usar secrets/vars. Usa valores fijos para el contenedor.
+          POSTGRES_DB: plataforma_db
+          POSTGRES_USER: plataforma_user_db
+          POSTGRES_PASSWORD: plataforma_pwd_db
         ports:
           - 5432:5432
         options: >-
-          --health-cmd="pg_isready -U ${{ secrets.POSTGRES_USER || 'plataforma_user_db' }} -d ${{ secrets.POSTGRES_DB || 'plataforma_db' }}"
+          --health-cmd="pg_isready -U plataforma_user_db -d plataforma_db"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
 
     env:
+      # Aquí SÍ puedes usar secrets/vars (precedencia: secrets > vars > default literal)
+
       # Server & CORS
       PORT: ${{ vars.PORT || '8080' }}
       APP_CORS_ORIGINS: ${{ vars.APP_CORS_ORIGINS || 'http://localhost:5173' }}
 
-      # DB envs (tus nombres)
+      # DB para tu app (puedes sobreescribir con Secrets del repo si quieres)
       POSTGRES_DB: ${{ secrets.POSTGRES_DB || 'plataforma_db' }}
       POSTGRES_USER: ${{ secrets.POSTGRES_USER || 'plataforma_user_db' }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'plataforma_pwd_db' }}
       PG_PORT: ${{ vars.PG_PORT || '5432' }}
-      # JDBC para Spring usando el service Postgres del job
+
+      # JDBC apuntando al service Postgres
       BD_URL: jdbc:postgresql://127.0.0.1:${{ vars.PG_PORT || '5432' }}/${{ secrets.POSTGRES_DB || 'plataforma_db' }}?currentSchema=public
 
       # JWT
       USER_GENERATOR: ${{ vars.USER_GENERATOR || 'JOAN-GEN' }}
       PRIVATE_KEY: ${{ secrets.PRIVATE_KEY || 'dev-ci-secret' }}
 
+      # Si prefieres usar directamente las props estándar de Spring, podrías usar estas en lugar de BD_URL/POSTGRES_*:
+      # SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:${{ vars.PG_PORT || '5432' }}/${{ secrets.POSTGRES_DB || 'plataforma_db' }}?currentSchema=public
+      # SPRING_DATASOURCE_USERNAME: ${{ secrets.POSTGRES_USER || 'plataforma_user_db' }}
+      # SPRING_DATASOURCE_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'plataforma_pwd_db' }}
+      # SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      # SPRING_PROFILES_ACTIVE: ci
 
     steps:
       - name: Checkout
@@ -58,7 +68,7 @@ jobs:
       - name: Wait for Postgres
         run: |
           for i in {1..30}; do
-            if pg_isready -h 127.0.0.1 -p 5432 -U "${POSTGRES_USER}"; then
+            if pg_isready -h 127.0.0.1 -p 5432 -U "plataforma_user_db"; then
               echo "Postgres is up!"; break
             fi
             echo "Waiting Postgres... ($i)"; sleep 2
@@ -66,5 +76,3 @@ jobs:
 
       - name: Build & Test
         run: mvn -B clean verify
-        # Si tests de integración (clases *IT.java), usar:
-        # run: mvn -B -DskipITs=false clean verify
