@@ -29,7 +29,7 @@ public class JwtUtils {
     private long ttlSeconds;
 
     //Para encriptar, vamos a necesitar esta clave secreta y este algoritmo
-    public String createToken (Authentication authentication) {
+    public String createToken(Authentication authentication) {
         Algorithm algorithm = Algorithm.HMAC256(this.privateKey);
 
         //esto está dentro del security context holder
@@ -50,7 +50,7 @@ public class JwtUtils {
         String jwtToken = JWT.create()
                 .withIssuer(this.userGenerator) //acá va el usuario que genera el token (el sistema)
                 .withSubject(username) // a quien se le genera el token
-                .withArrayClaim("authorities",authArray)//claims son los datos contraidos en el JWT
+                .withArrayClaim("authorities", authArray)//claims son los datos contraidos en el JWT
                 .withIssuedAt(iat) //fecha de generación del token
                 .withExpiresAt(exp) //fecha de expiración, tiempo en milisegundos
                 .withJWTId(UUID.randomUUID().toString()) //id al token - que genere una random
@@ -61,7 +61,7 @@ public class JwtUtils {
     }
 
     // Validar y decodificar token
-    public DecodedJWT validateToken(String token){
+    public DecodedJWT validateToken(String token) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(this.privateKey);
             // Construimos un verifier con el algoritmo y el Issuer igual que los que generan el token
@@ -71,9 +71,6 @@ public class JwtUtils {
             // Si todo esta bien no da excepción y devuelve el JWT decodificado
             DecodedJWT decodedJWT = verifier.verify(token);
             return decodedJWT;
-        }catch(JWTVerificationException e){
-            // log.warn("JWT inválido: {}",e.getMessage());
-            throw e;
         } catch (IllegalArgumentException e) {
             // clave nula o mal formada -> Algorithm.HMAC256 puede tirar esto
             throw new JWTVerificationException("Invalid token configuration", e);
@@ -81,18 +78,18 @@ public class JwtUtils {
     }
 
     // Extraer el username del token decodificado
-    public String extractUsername (DecodedJWT decodedJWT) {
+    public String extractUsername(DecodedJWT decodedJWT) {
         //el subject es el usuario según establecimos al crear el token
         return decodedJWT.getSubject();
     }
 
     // Obtener todos los claims
-    public Map<String, Claim> returnAllClaims (DecodedJWT decodedJWT){
+    public Map<String, Claim> returnAllClaims(DecodedJWT decodedJWT) {
         return decodedJWT.getClaims();
     }
 
     // Obtener un claim en específico
-    public Claim getSpecificClaim (DecodedJWT decodedJWT, String claimName) {
+    public Claim getSpecificClaim(DecodedJWT decodedJWT, String claimName) {
         return decodedJWT.getClaim(claimName);
     }
 

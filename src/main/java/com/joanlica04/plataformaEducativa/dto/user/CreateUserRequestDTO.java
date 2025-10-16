@@ -1,4 +1,4 @@
-package com.joanlica04.plataformaEducativa.dto;
+package com.joanlica04.plataformaEducativa.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -12,4 +12,5 @@ public record CreateUserRequestDTO(
         String password,
         @NotEmpty
         Set<Long> roleIds
-) {}
+) {
+}

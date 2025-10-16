@@ -1,10 +1,9 @@
 package com.joanlica04.plataformaEducativa.controller;
 
 
-import com.joanlica04.plataformaEducativa.dto.CreateRoleRequestDTO;
-import com.joanlica04.plataformaEducativa.dto.RoleResponseDTO;
-import com.joanlica04.plataformaEducativa.dto.UpdateRoleRequestDTO;
-import com.joanlica04.plataformaEducativa.model.Role;
+import com.joanlica04.plataformaEducativa.dto.role.CreateRoleRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.role.RoleResponseDTO;
+import com.joanlica04.plataformaEducativa.dto.role.UpdateRoleRequestDTO;
 import com.joanlica04.plataformaEducativa.service.IRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

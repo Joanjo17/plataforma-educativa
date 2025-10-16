@@ -1,11 +1,11 @@
 package com.joanlica04.plataformaEducativa.controller;
 
-import com.joanlica04.plataformaEducativa.dto.CreateUserRequestDTO;
-import com.joanlica04.plataformaEducativa.dto.UpdateUserRequestDTO;
-import com.joanlica04.plataformaEducativa.dto.UserResponseDTO;
+import com.joanlica04.plataformaEducativa.dto.pages.PageResponse;
+import com.joanlica04.plataformaEducativa.dto.user.CreateUserRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.user.UpdateUserRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.user.UserResponseDTO;
 import com.joanlica04.plataformaEducativa.service.IUserService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +16,7 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/api/users")
+@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     private final IUserService userService;
@@ -25,8 +26,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<UserResponseDTO>> getAllUsers(@PageableDefault(size=20) Pageable pageable) {
-        Page<UserResponseDTO> users = userService.findAll(pageable);
+    public ResponseEntity<PageResponse<UserResponseDTO>> getAllUsers(@PageableDefault(size = 20) Pageable pageable) {
+        PageResponse<UserResponseDTO> users = userService.findAll(pageable);
         return ResponseEntity.ok(users);
     }
 
@@ -37,17 +38,16 @@ public class UserController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDTO> createUser( @Valid @RequestBody CreateUserRequestDTO userCreate) {
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody CreateUserRequestDTO userCreate) {
         UserResponseDTO newUser = userService.create(userCreate);
         return ResponseEntity.created(URI.create("/api/users/" + newUser.id())).body(newUser);
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDTO> patchUser(@PathVariable Long id,
                                                      @Valid @RequestBody UpdateUserRequestDTO userUpdate) {
-        UserResponseDTO newUser = userService.update(id,userUpdate);
+        UserResponseDTO newUser = userService.update(id, userUpdate);
         return ResponseEntity.ok(newUser);
     }
 

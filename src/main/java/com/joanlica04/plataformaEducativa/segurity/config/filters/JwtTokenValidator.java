@@ -18,6 +18,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -78,6 +79,12 @@ public class JwtTokenValidator extends OncePerRequestFilter {
         }
         // si no viene token, va al siguiente filtro
         // Tira error si el endpoint exige auth
-        filterChain.doFilter(request,response);
+        filterChain.doFilter(request, response);
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        // Si es preflight (OPTIONS con cabeceras CORS), NO ejecutes el filtro JWT
+        return CorsUtils.isPreFlightRequest(request);
     }
 }

@@ -1,9 +1,9 @@
 package com.joanlica04.plataformaEducativa.service;
 
 
-import com.joanlica04.plataformaEducativa.dto.CreateRoleRequestDTO;
-import com.joanlica04.plataformaEducativa.dto.RoleResponseDTO;
-import com.joanlica04.plataformaEducativa.dto.UpdateRoleRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.role.CreateRoleRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.role.RoleResponseDTO;
+import com.joanlica04.plataformaEducativa.dto.role.UpdateRoleRequestDTO;
 import com.joanlica04.plataformaEducativa.exception.ResourceNotFoundException;
 import com.joanlica04.plataformaEducativa.model.Role;
 import com.joanlica04.plataformaEducativa.repository.IRoleRepository;
@@ -25,22 +25,22 @@ public class RoleService implements IRoleService {
     public List<RoleResponseDTO> findAll() {
 
         return roleRepository.findAll().stream()
-                .map(role -> new RoleResponseDTO(role.getId(), role.getRoleName()))
+                .map(RoleResponseDTO::from)
                 .collect(Collectors.toList());
     }
 
     @Override
     public RoleResponseDTO findById(Long id) {
         Role role = roleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: "+ id));
-        return new RoleResponseDTO(role.getId(), role.getRoleName());
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
+        return RoleResponseDTO.from(role);
     }
 
     @Override
     public RoleResponseDTO findByName(String name) {
         Role role = roleRepository.findByRoleName(name.toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Role not found with name: "+ name));
-        return new RoleResponseDTO(role.getId(), role.getRoleName());
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with name: " + name));
+        return RoleResponseDTO.from(role);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class RoleService implements IRoleService {
         Role newRole = new Role();
         newRole.setRoleName(role.roleName().trim().toUpperCase());
         Role roleSaved = roleRepository.save(newRole);
-        return new RoleResponseDTO(roleSaved.getId(), roleSaved.getRoleName());
+        return RoleResponseDTO.from(roleSaved);
     }
 
     @Override
@@ -59,9 +59,11 @@ public class RoleService implements IRoleService {
     @Override
     public RoleResponseDTO update(Long id, UpdateRoleRequestDTO roleUpdate) {
         Role role = roleRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("Role not found with id: "+ id));
-        if(roleUpdate.roleName() != null) role.setRoleName(roleUpdate.roleName().trim().toUpperCase());
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
+        if (roleUpdate.roleName() != null) role.setRoleName(roleUpdate.roleName().trim().toUpperCase());
+
         Role roleSaved = roleRepository.save(role);
-        return new RoleResponseDTO(roleSaved.getId(), roleSaved.getRoleName());
+
+        return RoleResponseDTO.from(roleSaved);
     }
 }

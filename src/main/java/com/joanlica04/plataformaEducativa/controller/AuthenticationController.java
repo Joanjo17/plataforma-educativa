@@ -1,7 +1,7 @@
 package com.joanlica04.plataformaEducativa.controller;
 
-import com.joanlica04.plataformaEducativa.dto.AuthLoginRequestDTO;
-import com.joanlica04.plataformaEducativa.dto.AuthResponseDTO;
+import com.joanlica04.plataformaEducativa.dto.auth.AuthLoginRequestDTO;
+import com.joanlica04.plataformaEducativa.dto.auth.AuthResponseDTO;
 import com.joanlica04.plataformaEducativa.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class AuthenticationController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody AuthLoginRequestDTO req) {
-        AuthResponseDTO responseDTO= authService.login(req);
+        AuthResponseDTO responseDTO = authService.login(req);
         return ResponseEntity.ok(responseDTO);
     }
 }

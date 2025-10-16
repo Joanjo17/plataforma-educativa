@@ -11,6 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -46,14 +47,16 @@ public class SecurityConfig {
                                            JwtTokenValidator jwtTokenValidator) throws Exception {
 
         return http
+                // 1. Aplica la configuración CORS primero
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .authorizeHttpRequests(reg -> reg
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .anyRequest().permitAll()        // o .authenticated() para exigir auth a nivel URL
+                        .anyRequest().authenticated()       // o .permitAll() para no exigir auth a nivel URL
                 )
                 .exceptionHandling(eh -> eh
                         .authenticationEntryPoint(jsonAuthenticationEntryPoint)
@@ -70,8 +73,10 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationEntryPoint jsonAuthenticationEntryPoint() {
-        return (req, res, ex) -> writeError(res, 401, "unauthorized",
-                "Authentication required", req.getRequestURI());
+        return (req, res, ex) -> {
+            res.setHeader("WWW-Authenticate", "Bearer error=\"invalid_token\"");
+            writeError(res, 401, "unauthorized", "Authentication required", req.getRequestURI());
+        };
     }
 
     @Bean
